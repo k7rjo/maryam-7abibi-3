@@ -1,0 +1,216 @@
+ <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إلى مريم</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: linear-gradient(160deg, #fff0f3, #ffe0e8 50%, #f8d7e4);
+    color: #4a2c3a;
+    min-height: 100vh;
+    line-height: 2;
+  }
+  #welcome {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 20px;
+    background: radial-gradient(ellipse at 50% 20%, #3a2a2a 0%, #140d0d 70%);
+    transition: opacity 0.8s ease;
+    overflow: hidden;
+  }
+  #welcome.hide { opacity: 0; pointer-events: none; }
+  #bouquet { position: relative; z-index: 2; width: min(80vw, 380px); height: auto; image-rendering: pixelated; }
+  #petals { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; }
+  #welcome h1 { position: relative; z-index: 2; font-size: 2.4rem; color: #f6c1d1; margin: 14px 0 4px; }
+  #welcome p { position: relative; z-index: 2; color: #e9c9d2; font-size: 1.1rem; margin-bottom: 20px; }
+  #openBtn {
+    position: relative; z-index: 2;
+    font-size: 1.3rem; padding: 14px 44px; border: none; border-radius: 40px;
+    background: #f6a5bd; color: #4a1c2c; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(246,165,189,0.35);
+  }
+  #main { display: none; }
+  header { text-align: center; padding: 60px 20px 30px; }
+  header h1 { font-size: 2.6rem; color: #b83a62; margin-bottom: 10px; }
+  .date {
+    display: inline-block; background: #fff; padding: 8px 22px;
+    border-radius: 30px; color: #b83a62;
+    box-shadow: 0 4px 14px rgba(184,58,98,0.15);
+  }
+  .counter { margin-top: 18px; font-size: 1.1rem; color: #7a4a5e; }
+  section { max-width: 760px; margin: 30px auto; padding: 0 20px; }
+  .letter {
+    background: #fff; border-radius: 20px; padding: 36px 30px;
+    box-shadow: 0 8px 30px rgba(184,58,98,0.12);
+    font-size: 1.15rem; white-space: pre-wrap;
+  }
+  h2 { text-align: center; color: #b83a62; margin-bottom: 20px; }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .gallery img {
+    width: 100%; height: 240px; object-fit: cover;
+    border-radius: 16px; box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    background: #f3c6d4;
+  }
+  .music { text-align: center; }
+  .music .song {
+    background: #fff; border-radius: 16px; padding: 16px 20px; margin-bottom: 14px;
+    box-shadow: 0 4px 14px rgba(184,58,98,0.1);
+  }
+  .music .song p { color: #b83a62; margin-bottom: 6px; }
+  .music audio { width: 100%; }
+  footer { text-align: center; padding: 40px 20px; color: #b83a62; font-size: 1.2rem; }
+</style>
+</head>
+<body>
+
+<div id="welcome">
+  <canvas id="petals"></canvas>
+  <canvas id="bouquet" width="64" height="80"></canvas>
+  <h1>مريم</h1>
+  <p>عندي إلك شي صغير من القلب</p>
+  <button id="openBtn">افتحي</button>
+</div>
+
+<div id="main">
+  <header>
+    <h1>إلى مريم 💗</h1>
+    <div class="date">بدأت حكايتنا في 16 / 12 / 2025</div>
+    <div class="counter" id="counter"></div>
+  </header>
+
+  <section>
+    <h2>رسالتي إليكِ</h2>
+    <div class="letter">
+<!-- اكتب رسالتك هنا بدل السطر التالي -->
+اكتب هنا رسالتك الطويلة لمريم...
+    </div>
+  </section>
+
+  <section>
+    <h2>ذكرياتنا</h2>
+    <div class="gallery">
+      <img src="photo1.jpg" alt="ذكرى 1">
+      <img src="photo2.jpg" alt="ذكرى 2">
+      <img src="photo3.jpg" alt="ذكرى 3">
+      <img src="photo4.jpg" alt="ذكرى 4">
+    </div>
+  </section>
+
+  <section class="music">
+    <h2>أغانينا 🎵</h2>
+    <div class="song">
+      <p>الأغنية الأولى</p>
+      <audio controls src="song1.mp3"></audio>
+    </div>
+    <div class="song">
+      <p>الأغنية الثانية</p>
+      <audio controls src="song2.mp3"></audio>
+    </div>
+  </section>
+
+  <footer>معكِ دائمًا ❤️</footer>
+</div>
+
+<script>
+  // ---------- باقة التوليب بالبكسلات ----------
+  (function () {
+    const cv = document.getElementById('bouquet');
+    const g = cv.getContext('2d');
+    function px(x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+
+    // ورق التغليف (خلف الزهور)
+    for (let y = 30; y < 68; y++) {
+      const half = Math.max(3, Math.round(26 - (y - 30) * 0.58));
+      for (let x = 32 - half; x <= 32 + half; x++) {
+        const edge = (x === 32 - half || x === 32 + half);
+        px(x, y, 1, 1, edge ? '#b9a07a' : ((x + y) % 7 === 0 ? '#d8c6a4' : '#cbb792'));
+      }
+    }
+    // السيقان
+    for (let y = 36; y < 62; y++) {
+      const half = Math.max(1, Math.round(13 - (y - 36) * 0.45));
+      for (let x = 32 - half; x <= 32 + half; x++) {
+        px(x, y, 1, 1, (x + y) % 5 === 0 ? '#2f7a2f' : '#3f9a3a');
+      }
+    }
+    // التوليب: [مركز x, مركز y, عرض, ارتفاع]
+    const tulips = [
+      [14, 26, 12, 15], [26, 18, 13, 16], [38, 17, 13, 16], [50, 25, 12, 15],
+      [20, 33, 12, 14], [32, 28, 14, 17], [44, 33, 12, 14],
+      [26, 38, 11, 12], [38, 38, 11, 12]
+    ];
+    tulips.forEach(function (t, i) {
+      const cx = t[0], cy = t[1], w = t[2], h = t[3];
+      for (let y = 0; y < h; y++) {
+        const k = y / h;
+        const half = Math.round((w / 2) * (0.55 + 0.9 * Math.sin(Math.PI * Math.min(1, k * 0.95 + 0.05))) * (k > 0.8 ? (1 - (k - 0.8) * 3) : 1));
+        for (let x = -half; x <= half; x++) {
+          let c = '#e8788f';
+          if (y < 3) c = '#f4a3b6';
+          else if (x < -half + 2) c = '#f08ca2';
+          else if (x > half - 2) c = '#c9566f';
+          if ((x + y + i) % 6 === 0) c = '#d9627b';
+          if (y === 0 && Math.abs(x) < 2) c = '#ffd0db';
+          px(cx + x, cy - Math.floor(h / 2) + y, 1, 1, c);
+        }
+      }
+    });
+    // الشريطة الوردية
+    for (let x = 18; x <= 46; x++) { px(x, 56, 1, 2, '#e49ab0'); }
+    px(26, 54, 6, 5, '#d57f98'); px(33, 54, 6, 5, '#d57f98'); px(31, 55, 3, 4, '#f0b0c3');
+    for (let i = 0; i < 12; i++) { px(30 - Math.floor(i / 2), 59 + i, 2, 1, '#e49ab0'); px(34 + Math.floor(i / 2), 59 + i, 2, 1, '#e49ab0'); }
+  })();
+
+  // ---------- بتلات طايرة ----------
+  (function () {
+    const c = document.getElementById('petals');
+    const ctx = c.getContext('2d');
+    function resize() { c.width = window.innerWidth; c.height = window.innerHeight; }
+    resize(); window.addEventListener('resize', resize);
+    const petals = [];
+    for (let i = 0; i < 28; i++) {
+      petals.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        s: 4 + Math.random() * 7,
+        v: 0.3 + Math.random() * 0.8,
+        d: (Math.random() - 0.5) * 0.6,
+        col: ['#e8788f', '#f4a3b6', '#c9566f'][Math.floor(Math.random() * 3)]
+      });
+    }
+    function tick() {
+      ctx.clearRect(0, 0, c.width, c.height);
+      petals.forEach(function (p) {
+        p.y += p.v; p.x += p.d;
+        if (p.y > c.height + 10) { p.y = -10; p.x = Math.random() * c.width; }
+        ctx.fillStyle = p.col;
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s);
+      });
+      requestAnimationFrame(tick);
+    }
+    tick();
+  })();
+
+  // ---------- العداد وزر الفتح ----------
+  const start = new Date(2025, 11, 16);
+  const days = Math.floor((new Date() - start) / 86400000);
+  document.getElementById('counter').textContent = 'مرّ على تعارفنا ' + days + ' يومًا';
+
+  document.getElementById('openBtn').addEventListener('click', function () {
+    document.getElementById('welcome').classList.add('hide');
+    document.getElementById('main').style.display = 'block';
+    const first = document.querySelector('.music audio');
+    if (first) { first.play().catch(function () {}); }
+  });
+</script>
+
+</body>
+</html>
